@@ -1,0 +1,128 @@
+--da hood fake macro made by @userrzee4 
+
+repeat wait() until game:IsLoaded() 
+
+getgenv().Fix = false
+
+getgenv().TeclasWS = {
+    ["tecla1"] = "M", -- speed +5
+    ["tecla2"] = "N", -- speed -5
+    ["tecla3"] = "Q" -- toggle  
+}
+
+-- // services
+local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
+
+-- // objects
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+
+-- // variables
+local _G_renv = getrenv()._G
+local rawMetatableGame = getrawmetatable(game)
+local originalNewIndex = rawMetatableGame.__newindex
+local originalIndex = rawMetatableGame.__index
+local walkSpeedValue = 150
+local isEnabled = true
+
+-- // functions to shorten code
+function announceNotification(message)
+    StarterGui:SetCore("SendNotification",{
+        Title="Fake Macro",
+        Text=message,
+        Icon="rbxthumb://type=Asset&id=1332213374&w=150&h=150"
+       })
+end
+
+getgenv().TECHWAREWALKSPEED_LOADED = true
+
+wait(1.5)
+
+-- // connection
+Mouse.KeyDown:Connect(function(key)
+    if key:lower() == TeclasWS.tecla1:lower() then
+        walkSpeedValue = walkSpeedValue + 5
+        announceNotification(" (speed =   "..tostring(walkSpeedValue)..")")
+    elseif key:lower() == TeclasWS.tecla2:lower() then
+        walkSpeedValue = walkSpeedValue - 5
+        announceNotification(" (speed =  "..tostring(walkSpeedValue)..")")
+    elseif key:lower() == TeclasWS.tecla3:lower() then
+        -- Toggle the speed, but do not send a notification
+        isEnabled = not isEnabled
+    end
+end)
+
+-- // metamethods
+setreadonly(rawMetatableGame,false)
+rawMetatableGame.__index = newcclosure(function(object, index)
+    local callerIsTrusted = checkcaller()
+    if index == "WalkSpeed" and not callerIsTrusted then
+        return _G_renv.CurrentWS
+    end
+    return originalIndex(object, index)
+end)
+rawMetatableGame.__newindex = newcclosure(function(object, index, value)
+    local callerIsTrusted = checkcaller()
+    if isEnabled then
+        if index == "WalkSpeed" and value ~= 0 and not callerIsTrusted then
+            return originalNewIndex(object, index, walkSpeedValue)
+        end
+    end
+    return originalNewIndex(object, index, value)
+end)
+setreadonly(rawMetatableGame,true)
+
+repeat wait() until game:IsLoaded()
+local PlayersService = game:service('Players')
+local LocalPlayerRef = PlayersService.LocalPlayer
+
+repeat wait() until LocalPlayerRef.Character
+
+local UserInputService = game:service('UserInputService')
+local RunService = game:service('RunService')
+
+local Multiplier = -0.22
+local Enabled = false
+local whenTheFlashNoIq
+
+UserInputService.InputBegan:connect(function(Key)
+    if Key.KeyCode == Enum.KeyCode.LeftBracket then
+        Multiplier = Multiplier + 0.01
+        print(Multiplier)
+        wait(0.2)
+        while UserInputService:IsKeyDown(Enum.KeyCode.LeftBracket) do
+            wait()
+            Multiplier = Multiplier + 0.01
+            print(Multiplier)
+        end
+    end
+
+    if Key.KeyCode == Enum.KeyCode.RightBracket then
+        Multiplier = Multiplier - 0.01
+        print(Multiplier)
+        wait(0.2)
+        while UserInputService:IsKeyDown(Enum.KeyCode.RightBracket) do
+            wait()
+            Multiplier = Multiplier - 0.01
+            print(Multiplier)
+        end
+    end
+
+    if Key.KeyCode == Enum.KeyCode.P then
+        Enabled = not Enabled
+        if Enabled == true then
+            repeat
+                local character = game.Players.LocalPlayer.Character
+                if character and character.HumanoidRootPart and character.Humanoid then
+                    character.HumanoidRootPart.CFrame = character.HumanoidRootPart.CFrame + character.Humanoid.MoveDirection * Multiplier
+                end
+                game:GetService("RunService").Stepped:wait()
+            until not Enabled
+        end
+    end
+end)
+
+if Fix == true then
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/youtubetutorials123/helo/main/123"))()
+end
